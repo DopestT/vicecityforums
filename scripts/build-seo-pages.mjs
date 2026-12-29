@@ -546,8 +546,6 @@ function jsonLd(page) {
       headline: page.h1,
       name: page.h1,
       description: page.description,
-u      datePublished: modified,
-      dateModified: page.modified || modified,
       datePublished: page.published ?? modified,
       dateModified: page.modified ?? modified,
       inLanguage: "en-US",
@@ -633,8 +631,6 @@ function render(page) {
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vice City Forums — GTA 6 news, guides and community discussion">
-  <meta property="article:published_time" content="${modified}">
-  <meta property="article:modified_time" content="${page.modified || modified}">
   <meta property="article:published_time" content="${pagePublished}">
   <meta property="article:modified_time" content="${pageModified}">
   <meta name="twitter:card" content="summary_large_image">
@@ -662,7 +658,6 @@ function render(page) {
       <div class="kicker">${esc(page.kicker)}</div>
       <h1>${esc(page.h1)}</h1>
       <p class="dek">${esc(page.intro)}</p>
-      <time class="updated" datetime="${page.modified || modified}">Verified and updated ${page.modifiedLabel || modifiedLabel}</time>
       <time class="updated" datetime="${pageModified}">Verified and updated ${pageModifiedLabel}</time>
     </header>
     <section class="fact-grid" aria-label="Key facts">${facts}</section>
@@ -699,12 +694,6 @@ for (const page of pages) {
 }
 
 const sitemapEntries = [
-  { path: "/", priority: "1.0", changefreq: "daily" },
-  ...pages.map((page) => ({ path: `/${page.slug}`, modified: page.modified || modified, priority: page.slug === "gta-6-news" ? "0.9" : "0.8", changefreq: page.slug === "gta-6-news" ? "daily" : "weekly" })),
-];
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemapEntries.map((entry) => `  <url><loc>${base}${entry.path}</loc><lastmod>${entry.modified || modified}</lastmod><changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`).join("\n")}
   { path: "/", lastmod: modified, priority: "1.0", changefreq: "daily" },
   ...pages.map((page) => ({ path: `/${page.slug}`, lastmod: page.modified ?? modified, priority: page.slug === "gta-6-news" ? "0.9" : "0.8", changefreq: page.slug === "gta-6-news" ? "daily" : "weekly" })),
 ];
@@ -726,7 +715,6 @@ const feedItems = pages.slice(0, 6).map((page) => {
     <title>${esc(page.h1)}</title>
     <link>${base}/${page.slug}</link>
     <guid isPermaLink="true">${base}/${page.slug}</guid>
-    <pubDate>${new Date((page.modified || modified) + "T16:00:00Z").toUTCString()}</pubDate>
     <pubDate>${pubDate}</pubDate>
     <description>${esc(page.description)}</description>
   </item>`;

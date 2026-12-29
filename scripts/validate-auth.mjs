@@ -19,12 +19,16 @@ requireText(app, "resetPasswordForEmail", 'forgot-password flow exists');
 requireText(app, "updateUser({password})", 'password-reset completion exists');
 requireText(app, "is_admin", 'profile load includes administrator state');
 requireText(app, 'href="admin.html"', 'signed-in administrators receive an admin link');
-requireText(app, "founding-citizens.js?v=20260920-1", 'founding campaign loads from the canonical app');
+// Cache-busting versions (?v=YYYYMMDD-N) change with each release, so match the pattern, not one date.
+const requirePattern = (source, pattern, label) => {
+  if (!pattern.test(source)) failures.push(label);
+};
+requirePattern(app, /founding-citizens\.js\?v=\d{8}-\d+/, 'founding campaign loads from the canonical app');
 requireText(app, "if(page==='signup')", 'direct signup route is handled');
 requireText(app, "if(session?.user?.id && profile?.onboarded) return allCategories();", 'already-onboarded members are sent to forums');
 requireText(app, "if(!session?.user?.id) openAuth('signup');", 'guest signup route opens signup modal');
 requireText(app, "else openOnboarding();", 'signed-in incomplete profiles enter onboarding');
-requireText(index, 'src="js/app.js?v=20260920-1"', 'homepage loads app.js directly');
+requirePattern(index, /src="js\/app\.js\?v=\d{8}-\d+"/, 'homepage loads app.js directly');
 if (index.includes('src="js/backend-bootstrap.js')) failures.push('homepage still depends on backend-bootstrap.js');
 requireText(admin, "https://mzqplhhtsnahxghxpwcd.supabase.co", 'admin uses the canonical Supabase project');
 requireText(admin, '@supabase/supabase-js@2.115.0', 'admin Supabase client is version-pinned');
